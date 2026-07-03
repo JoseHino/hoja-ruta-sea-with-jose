@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno de despacho · P'tit Mousse — Sea With Jose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E2A3B; --ink-2:#143A4F;
+    --sea:#0F6E78; --sea-deep:#0B4E56;
+    --paper:#E7EEEE; --surface:#FFFFFF; --surface-2:#F4F8F7;
+    --line:#D3DDDD; --line-2:#E4EBEB;
+    --muted:#5D7580;
+    --starboard:#1E9D63; --starboard-bg:#E7F5EE;
+    --amber:#B57C16; --amber-bg:#F8EFDC;
+    --port:#BE443A; --port-bg:#F8E7E5;
+    --slate:#7E9099; --slate-bg:#EDF1F2;
+    --display:'Fraunces',Georgia,'Times New Roman',serif;
+    --body:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --shadow:0 1px 2px rgba(14,42,59,.05),0 8px 24px -18px rgba(14,42,59,.35);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--body); font-size:15px; line-height:1.5;
+    background-image:radial-gradient(1200px 600px at 80% -10%,#F1F6F5 0,transparent 60%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:28px 20px 80px}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    background:var(--ink);
+    color:#EAF2F2; border-radius:16px; overflow:hidden;
+    box-shadow:var(--shadow); position:relative;
+  }
+  .masthead-top{
+    padding:22px 26px 18px; display:flex; gap:20px; flex-wrap:wrap;
+    align-items:flex-start; justify-content:space-between;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:#7FB4B9; margin:0 0 6px;
+  }
+  .masthead h1{
+    font-family:var(--display); font-weight:600; font-size:30px;
+    line-height:1.05; margin:0; letter-spacing:-.01em;
+  }
+  .vessel{
+    font-family:var(--mono); font-size:12.5px; color:#A9CBCE;
+    margin-top:12px; line-height:1.7;
+  }
+  .vessel b{color:#DCEDED; font-weight:500}
+  .route-tag{
+    display:inline-block; margin-top:12px; font-family:var(--mono);
+    font-size:11px; letter-spacing:.04em; color:#0E2A3B; background:#8FD1C4;
+    padding:5px 11px; border-radius:999px; font-weight:500;
+  }
+  .gauge{min-width:210px; text-align:right}
+  .gauge .count{font-family:var(--display); font-size:40px; font-weight:600; line-height:1; letter-spacing:-.02em}
+  .gauge .count small{font-size:20px; color:#7FB4B9; font-weight:500}
+  .gauge .glabel{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#7FB4B9; margin-top:6px}
+
+  /* waterline signature */
+  .waterline{position:relative; height:58px; background:var(--ink-2); overflow:hidden}
+  .waterline .fill{
+    position:absolute; inset:0 auto 0 0; width:0%;
+    background:linear-gradient(180deg,var(--sea) 0,var(--sea-deep) 100%);
+    transition:width .7s cubic-bezier(.4,0,.2,1);
+  }
+  .waterline .wave{position:absolute; top:-8px; left:0; width:200%; height:18px; opacity:.55}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .waterline .wave svg{width:100%; height:100%; display:block; animation:drift 9s linear infinite}
+  .waterline .pct{
+    position:absolute; right:16px; top:50%; transform:translateY(-50%);
+    font-family:var(--mono); font-size:12px; color:#EAF2F2; letter-spacing:.05em; z-index:2;
+    text-shadow:0 1px 4px rgba(14,42,59,.4);
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    margin:18px 0 8px;
+  }
+  .toolbar .save-state{
+    font-family:var(--mono); font-size:11.5px; color:var(--muted);
+    margin-right:auto; display:flex; align-items:center; gap:6px;
+  }
+  .save-state .dot{width:7px; height:7px; border-radius:50%; background:var(--starboard)}
+  .save-state.warn{color:var(--port)} .save-state.warn .dot{background:var(--port)}
+  .btn{
+    font-family:var(--body); font-size:13px; font-weight:500;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    padding:8px 13px; border-radius:9px; cursor:pointer; transition:.15s;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn:hover{border-color:var(--sea); color:var(--sea-deep)}
+  .btn:focus-visible{outline:2px solid var(--sea); outline-offset:2px}
+  .btn.danger:hover{border-color:var(--port); color:var(--port)}
+
+  /* ---------- Legend ---------- */
+  .legend{
+    display:flex; gap:16px; flex-wrap:wrap; margin:14px 2px 26px;
+    font-size:12.5px; color:var(--muted);
+  }
+  .legend span{display:inline-flex; align-items:center; gap:7px}
+  .lg-dot{width:10px; height:10px; border-radius:50%}
+
+  /* ---------- Sections ---------- */
+  .section{margin-bottom:30px}
+  .section-head{
+    display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+    padding:0 4px 12px; border-bottom:1px solid var(--line); margin-bottom:16px;
+  }
+  .section-num{
+    font-family:var(--mono); font-size:12px; color:var(--sea);
+    border:1px solid var(--line); border-radius:7px; padding:3px 8px; letter-spacing:.05em;
+  }
+  .section-head h2{
+    font-family:var(--display); font-weight:600; font-size:20px; margin:0; letter-spacing:-.01em;
+  }
+  .section-head .org{font-size:12.5px; color:var(--muted); margin-left:auto; font-family:var(--mono)}
+
+  /* ---------- Doc card ---------- */
+  .card{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:12px; padding:16px 16px 14px; margin-bottom:12px;
+    box-shadow:0 1px 2px rgba(14,42,59,.03); border-left-width:4px;
+    transition:border-color .15s;
+  }
+  .card[data-status="tengo"]{border-left-color:var(--starboard)}
+  .card[data-status="tramite"]{border-left-color:var(--amber)}
+  .card[data-status="pendiente"]{border-left-color:var(--port)}
+  .card[data-status="na"]{border-left-color:var(--slate); opacity:.72}
+  .card-top{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+  .doc-title{
+    font-family:var(--display); font-size:17px; font-weight:600; color:var(--ink);
+    border:none; background:transparent; width:100%; padding:2px 2px;
+    border-radius:6px; letter-spacing:-.005em;
+  }
+  .doc-title:focus{outline:2px solid var(--sea); outline-offset:1px; background:var(--surface-2)}
+  .doc-del{
+    border:none; background:transparent; color:var(--slate); cursor:pointer;
+    font-size:18px; line-height:1; padding:4px 7px; border-radius:6px; flex:0 0 auto;
+  }
+  .doc-del:hover{color:var(--port); background:var(--port-bg)}
+
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; flex-wrap:wrap}
+  .seg button{
+    border:none; background:var(--surface); font-family:var(--body); font-size:12px;
+    font-weight:500; color:var(--muted); padding:7px 12px; cursor:pointer;
+    border-right:1px solid var(--line-2); transition:.12s;
+  }
+  .seg button:last-child{border-right:none}
+  .seg button:focus-visible{outline:2px solid var(--sea); outline-offset:-2px}
+  .seg button[aria-pressed="true"][data-s="tengo"]{background:var(--starboard-bg); color:#136B42}
+  .seg button[aria-pressed="true"][data-s="tramite"]{background:var(--amber-bg); color:#7C560E}
+  .seg button[aria-pressed="true"][data-s="pendiente"]{background:var(--port-bg); color:#8F2C24}
+  .seg button[aria-pressed="true"][data-s="na"]{background:var(--slate-bg); color:#4C5C64}
+
+  .fields{margin-top:13px; display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media(max-width:620px){.fields{grid-template-columns:1fr}}
+  .field label{
+    display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:5px;
+  }
+  .field input, .field textarea{
+    width:100%; border:1px solid var(--line); border-radius:8px; background:var(--surface-2);
+    font-family:var(--body); font-size:13.5px; color:var(--ink); padding:8px 10px; resize:vertical;
+  }
+  .field textarea{min-height:44px; line-height:1.45}
+  .field input:focus, .field textarea:focus{outline:2px solid var(--sea); outline-offset:0; background:var(--surface); border-color:var(--sea)}
+  .card-foot{
+    margin-top:11px; font-family:var(--mono); font-size:11px; color:var(--slate);
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+
+  .add-doc{
+    width:100%; border:1px dashed var(--line); background:transparent; color:var(--muted);
+    font-family:var(--body); font-size:13px; padding:10px; border-radius:10px; cursor:pointer; transition:.15s;
+  }
+  .add-doc:hover{border-color:var(--sea); color:var(--sea-deep); background:var(--surface-2)}
+
+  .footnote{
+    margin-top:34px; padding:16px 18px; background:var(--surface); border:1px solid var(--line);
+    border-radius:12px; font-size:12.5px; color:var(--muted); line-height:1.6;
+  }
+  .footnote b{color:var(--ink); font-weight:600}
+
+  @media print{
+    body{background:#fff} .toolbar,.add-doc,.doc-del{display:none}
+    .card{break-inside:avoid; box-shadow:none} .masthead{box-shadow:none}
+    .waterline .wave svg{animation:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .waterline .fill{transition:none} .waterline .wave svg{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <p class="eyebrow">Cuaderno de despacho · Sea With Jose</p>
+        <h1>Hoja de ruta documental</h1>
+        <div class="vessel">
+          <b>P'tit Mousse</b> · Jeanneau Sun Odyssey 42 CC<br>
+          Matrícula <b>E45702</b> (FR) · Amarre <b>MUL892</b> — Puerto José Banús
+        </div>
+        <span class="route-tag">Ruta: alquiler sin patrón · pabellón francés · ≤24 m</span>
+      </div>
+      <div class="gauge">
+        <div class="count" id="gCount">0<small>/0</small></div>
+        <div class="glabel">documentos listos</div>
+      </div>
+    </div>
+    <div class="waterline" title="Progreso de despacho">
+      <div class="fill" id="wlFill"></div>
+      <div class="wave" id="wlWave">
+        <svg viewBox="0 0 240 18" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 12 Q 15 4 30 12 T 60 12 T 90 12 T 120 12 T 150 12 T 180 12 T 210 12 T 240 12 V18 H0 Z" fill="#0F6E78"/>
+        </svg>
+      </div>
+      <span class="pct" id="wlPct">0%</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="save-state" id="saveState"><span class="dot"></span><span id="saveText">Guardado localmente</span></div>
+    <button class="btn" id="btnMd">⬇ Markdown (Obsidian)</button>
+    <button class="btn" id="btnJson">⬇ Copia JSON</button>
+    <button class="btn" id="btnImport">⬆ Importar JSON</button>
+    <button class="btn" id="btnPrint">🖨 Imprimir / PDF</button>
+    <button class="btn danger" id="btnReset">↺ Reiniciar</button>
+    <input type="file" id="fileInput" accept="application/json" hidden>
+  </div>
+
+  <div class="legend">
+    <span><i class="lg-dot" style="background:var(--port)"></i>Pendiente</span>
+    <span><i class="lg-dot" style="background:var(--amber)"></i>En trámite</span>
+    <span><i class="lg-dot" style="background:var(--starboard)"></i>Ya lo tengo</span>
+    <span><i class="lg-dot" style="background:var(--slate)"></i>No aplica</span>
+  </div>
+
+  <main id="sections"></main>
+
+  <div class="footnote">
+    <b>Nota de secuencia.</b> Los bloques de Francia, AEAT, ECI y seguro corren en paralelo; la Capitanía es el último paso y no puedes pedir el despacho hasta tener resueltos el NUC francés y el IEDMT (los dos cuellos de botella reales). Esta ruta con pabellón francés te evita el <i>certificat de radiation</i>, que solo haría falta si registraras el barco en España (lista 6ª).
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'swj_roadmap_v1';
+const STATUSES = [
+  {s:'pendiente', label:'Pendiente'},
+  {s:'tramite',   label:'En trámite'},
+  {s:'tengo',     label:'Ya lo tengo'},
+  {s:'na',        label:'No aplica'},
+];
+
+const DEFAULT_DATA = {
+  sections: [
+    {
+      id:'francia', num:'01', title:'Autoridad marítima francesa',
+      org:'Affaires Maritimes / Douanes · vía asesor francés (contacto de Pep)',
+      docs:[
+        {id:'nuc', title:'Commercial Use certificate (NUC)', status:'pendiente',
+         who:'Affaires Maritimes (FR) — asesor francés',
+         notes:'Décision de classement en NUC / certificat d\u2019utilisation commerciale. Cuello de botella principal.'},
+        {id:'rol', title:'Rol o similar', status:'pendiente',
+         who:'Affaires Maritimes (FR)',
+         notes:'Equivalente francés: permis d\u2019armement / décision d\u2019effectif.'},
+        {id:'flag', title:'Flag State certificate', status:'tramite',
+         who:'Douanes / Affaires Maritimes (FR)',
+         notes:'Base ya en mano: Acte de Francisation. Falta el título de navegación en vigor.'},
+        {id:'compliance', title:'Certificate of Compliance', status:'na',
+         who:'Pabellón francés (si aplica)',
+         notes:'Condicional \u2014 solo \u00absi tiene\u00bb. Si el NUC no lo genera, no aplica.'},
+      ]
+    },
+    {
+      id:'aeat', num:'02', title:'IEDMT',
+      org:'AEAT · Agencia Tributaria',
+      docs:[
+        {id:'iedmt', title:'IEDMT: pago / exención', status:'pendiente',
+         who:'AEAT',
+         notes:'Confirmar pago de la liquidación 2023 y certificado de estar al corriente. Exención por alquiler exclusivo, Modelo 06 (favorece que el barco esté bajo 15 m).'},
+      ]
+    },
+    {
+      id:'eci', num:'03', title:'Inspección técnica',
+      org:'ECI · Entidad Colaboradora de Inspección (privada)',
+      docs:[
+        {id:'informe-eci', title:'Informe ECI / Certificado de Navegabilidad', status:'pendiente',
+         who:'ECI (ECA, SGS, Applus+, Eurocontrol, Aldamar…)',
+         notes:'La Capitanía puede eximir del reconocimiento en seco si aportas la inspección francesa (nota 2 de la tabla).'},
+      ]
+    },
+    {
+      id:'seguro', num:'04', title:'Seguros',
+      org:'Aseguradora / correduría náutica (privado)',
+      docs:[
+        {id:'rc-acc', title:'Seguro RC + accidentes', status:'pendiente',
+         who:'Correduría náutica',
+         notes:'Cobertura de chárter comercial (no de recreo particular). RC obligatorio RD 607/1999 + accidentes de ocupantes. Tomador: propietario/armador.'},
+      ]
+    },
+    {
+      id:'capitania', num:'05', title:'Presentación y despacho',
+      org:'Capitanía Marítima · sede electrónica DGMM',
+      docs:[
+        {id:'decl', title:'Declaración responsable', status:'pendiente',
+         who:'La generas y firmas tú (fletador/empresa)',
+         notes:'No se solicita a nadie: la subes tú a la sede electrónica.'},
+        {id:'despacho', title:'Despacho autorización expresa + BDMY', status:'pendiente',
+         who:'Capitanía Marítima (donde ya estuviste)',
+         notes:'Primer despacho con autorización expresa por ser pabellón extranjero. Con él llega la inclusión en la BDMY; luego pasas a despacho simplificado.'},
+      ]
+    },
+  ]
+};
+
+let state, storageOk = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){ storageOk = false; }
+  return structuredClone(DEFAULT_DATA);
+}
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storageOk = true;
+  }catch(e){ storageOk = false; }
+  updateSaveState();
+}
+function updateSaveState(){
+  const el = document.getElementById('saveState');
+  const txt = document.getElementById('saveText');
+  if(storageOk){ el.classList.remove('warn'); txt.textContent = 'Guardado en este navegador'; }
+  else{ el.classList.add('warn'); txt.textContent = 'Descarga el archivo y ábrelo en tu navegador para guardar'; }
+}
+function today(){ return new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}); }
+function uid(){ return 'd'+Math.random().toString(36).slice(2,8); }
+
+function eachDoc(fn){ state.sections.forEach(sec=>sec.docs.forEach(d=>fn(d,sec))); }
+
+function updateProgress(){
+  let total=0, done=0;
+  eachDoc(d=>{ if(d.status!=='na'){ total++; if(d.status==='tengo') done++; } });
+  const pct = total? Math.round(done/total*100):0;
+  document.getElementById('gCount').innerHTML = done+'<small>/'+total+'</small>';
+  document.getElementById('wlFill').style.width = pct+'%';
+  document.getElementById('wlPct').textContent = pct+'%';
+  document.getElementById('wlWave').style.width = pct+'%';
+}
+
+function render(){
+  const root = document.getElementById('sections');
+  root.innerHTML='';
+  state.sections.forEach(sec=>{
+    const s = document.createElement('section');
+    s.className='section';
+    s.innerHTML = `
+      <div class="section-head">
+        <span class="section-num">${sec.num}</span>
+        <h2>${escapeHtml(sec.title)}</h2>
+        <span class="org">${escapeHtml(sec.org)}</span>
+      </div>`;
+    sec.docs.forEach(d=> s.appendChild(renderCard(d, sec)) );
+    const add = document.createElement('button');
+    add.className='add-doc'; add.textContent='+ Añadir documento a este bloque';
+    add.onclick=()=>{
+      sec.docs.push({id:uid(), title:'Nuevo documento', status:'pendiente', who:'', notes:'', updated:today()});
+      save(); render(); updateProgress();
+    };
+    s.appendChild(add);
+    root.appendChild(s);
+  });
+  updateProgress();
+}
+
+function renderCard(d, sec){
+  const card = document.createElement('div');
+  card.className='card'; card.dataset.status=d.status;
+
+  const top = document.createElement('div'); top.className='card-top';
+  const title = document.createElement('input');
+  title.className='doc-title'; title.value=d.title; title.setAttribute('aria-label','Título del documento');
+  title.oninput=()=>{ d.title=title.value; touch(d,card); };
+  const del = document.createElement('button');
+  del.className='doc-del'; del.innerHTML='&times;'; del.title='Eliminar documento';
+  del.onclick=()=>{ if(confirm('¿Eliminar «'+d.title+'»?')){ sec.docs=sec.docs.filter(x=>x!==d); save(); render(); } };
+  top.append(title, del);
+
+  const seg = document.createElement('div'); seg.className='seg'; seg.setAttribute('role','group');
+  STATUSES.forEach(st=>{
+    const b=document.createElement('button');
+    b.textContent=st.label; b.dataset.s=st.s;
+    b.setAttribute('aria-pressed', d.status===st.s);
+    b.onclick=()=>{
+      d.status=st.s; card.dataset.status=st.s;
+      seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.s===st.s));
+      touch(d,card); updateProgress();
+    };
+    seg.appendChild(b);
+  });
+
+  const fields=document.createElement('div'); fields.className='fields';
+  fields.appendChild(field('Quién está detrás','input', d.who, v=>{d.who=v; touch(d,card);}));
+  fields.appendChild(field('Notas / seguimiento','textarea', d.notes, v=>{d.notes=v; touch(d,card);}));
+
+  const foot=document.createElement('div'); foot.className='card-foot';
+  const upd=document.createElement('span'); upd.textContent='Actualizado: '+(d.updated||'—'); upd.dataset.role='upd';
+  foot.appendChild(upd);
+  card._upd=upd;
+
+  card.append(top, seg, fields, foot);
+  return card;
+}
+
+function field(labelText, type, val, onChange){
+  const f=document.createElement('div'); f.className='field';
+  const l=document.createElement('label'); l.textContent=labelText;
+  const input=document.createElement(type==='textarea'?'textarea':'input');
+  input.value=val||'';
+  input.oninput=()=>onChange(input.value);
+  f.append(l,input);
+  return f;
+}
+
+let saveTimer;
+function touch(d, card){
+  d.updated=today();
+  if(card && card._upd) card._upd.textContent='Actualizado: '+d.updated;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(save, 300);
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Export ---------- */
+function download(name, text, type){
+  const blob=new Blob([text],{type}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 500);
+}
+function toMarkdown(){
+  const labelOf=s=>STATUSES.find(x=>x.s===s).label;
+  let md='# Hoja de ruta documental — P\'tit Mousse (Sea With Jose)\n\n';
+  md+='Ruta: alquiler sin patrón · pabellón francés · ≤24 m\n\n';
+  let total=0, done=0; eachDoc(d=>{ if(d.status!=='na'){total++; if(d.status==='tengo')done++;} });
+  md+='**Progreso:** '+done+'/'+total+' listos\n\n';
+  state.sections.forEach(sec=>{
+    md+='## '+sec.num+' · '+sec.title+'\n';
+    md+='_'+sec.org+'_\n\n';
+    md+='| Documento | Estado | Quién está detrás | Notas | Actualizado |\n';
+    md+='|---|---|---|---|---|\n';
+    sec.docs.forEach(d=>{
+      const clean=x=>String(x||'').replace(/\|/g,'\\|').replace(/\n/g,' ');
+      md+='| '+clean(d.title)+' | '+labelOf(d.status)+' | '+clean(d.who)+' | '+clean(d.notes)+' | '+clean(d.updated)+' |\n';
+    });
+    md+='\n';
+  });
+  return md;
+}
+
+/* ---------- Wiring ---------- */
+document.getElementById('btnMd').onclick=()=>download('hoja-ruta-ptit-mousse.md', toMarkdown(), 'text/markdown');
+document.getElementById('btnJson').onclick=()=>download('hoja-ruta-ptit-mousse.json', JSON.stringify(state,null,2), 'application/json');
+document.getElementById('btnPrint').onclick=()=>window.print();
+document.getElementById('btnReset').onclick=()=>{
+  if(confirm('Esto restaura la hoja original y borra tus cambios. ¿Seguro?')){
+    state=structuredClone(DEFAULT_DATA); eachDoc(d=>d.updated=''); save(); render();
+  }
+};
+document.getElementById('btnImport').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data.sections) throw new Error('formato');
+      state=data; save(); render();
+    }catch(err){ alert('No se pudo leer el archivo: no parece una copia válida.'); }
+  };
+  r.readAsText(file);
+  e.target.value='';
+};
+
+/* ---------- Init ---------- */
+state=load();
+eachDoc(d=>{ if(d.updated===undefined) d.updated=''; });
+render();
+updateSaveState();
+</script>
+</body>
+</html>
